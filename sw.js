@@ -1,6 +1,6 @@
 const prefix='daddycraft-family-';
-const cacheId=prefix+'4b1ca810150a8b';
-const files=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./favicon.ico","./assets/game-4b1ca810150a8b.js","./assets/game-4b1ca810150a8b.css"];
+const cacheId=prefix+'73a76a76ac183a';
+const files=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./favicon.ico","./assets/game-73a76a76ac183a.js","./assets/game-73a76a76ac183a.css"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(cacheId);
   await c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})));
