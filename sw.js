@@ -1,42 +1,27 @@
-const CACHE_NAME = 'daddycraft-v1-1798285168762';
-const PRECACHE_URLS = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./favicon.ico",
-  "./assets/index-D1YpS8T7.js",
-  "./assets/index-DbkQjg3B.css"
-];
-
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
-});
-
-// Network-first with offline cache fallback so updates arrive on first open over Wi-Fi while still working 100% offline!
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request))
-  );
+const prefix='daddycraft-family-';
+const cacheId=prefix+'4b1ca810150a8b';
+const files=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./favicon.ico","./assets/game-4b1ca810150a8b.js","./assets/game-4b1ca810150a8b.css"];
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const c=await caches.open(cacheId);
+  await c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const ids=await caches.keys();
+  await Promise.all(ids.filter(k=>k.startsWith(prefix)&&k!==cacheId).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+  const req=e.request;
+  if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return;
+  e.respondWith((async()=>{
+    const cache=await caches.open(cacheId);
+    const cached=await cache.match(req,{ignoreSearch:true});
+    if(cached && req.mode!=='navigate') return cached;
+    try {
+      const response=await fetch(req,{cache:'no-cache'});
+      if(response.ok || !cached)return response;
+    } catch(error){ if(!cached) throw error; }
+    return cached;
+  })());
 });
